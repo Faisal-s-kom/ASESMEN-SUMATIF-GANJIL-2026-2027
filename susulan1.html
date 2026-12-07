@@ -41,31 +41,16 @@
   .hari { margin-top: 32px; }
   .hari > h2 { margin: 0 0 12px; padding-bottom: 6px; font-size: 1.3rem; border-bottom: 3px solid var(--accent); }
   .pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sesi-btn { min-height: 48px; padding: 10px 12px; border-radius: 8px; border: 2px solid var(--brand); background: var(--surface);
-    color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; }
-  .sesi-btn:hover { filter: brightness(1.05); }
+  .sesi-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 12px; border-radius: 8px;
+    background: var(--brand); color: var(--brand-ink); font-weight: 700; font-size: 1rem; text-decoration: none; text-align: center; }
+  .sesi-btn:hover { filter: brightness(1.1); }
   .sesi-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .sesi-btn[aria-expanded="true"] { background: var(--brand); color: var(--brand-ink); }
-  .sesi { margin-top: 16px; }
-  .sesi[hidden] { display: none; }
-  .sesi > h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--brand); }
-  ul.kelas { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
-  li.item { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface);
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 8px 8px 16px; }
-  .nama { font-weight: 600; font-size: 1.02rem; }
-  .btn { display: inline-block; min-height: 44px; padding: 10px 18px; border-radius: 6px; background: var(--brand);
-    color: var(--brand-ink); font-weight: 600; font-size: .95rem; text-decoration: none; text-align: center; white-space: nowrap; }
-  .btn:hover { filter: brightness(1.1); }
-  .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .btn.off { background: var(--disabled-bg); color: var(--disabled-ink); cursor: not-allowed; pointer-events: none; }
+  .sesi-btn.off { background: var(--disabled-bg); color: var(--disabled-ink); cursor: not-allowed; pointer-events: none; font-weight: 500; font-size: .9rem; }
   .libur { margin-top: 32px; background: var(--libur-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px;
     display: flex; justify-content: space-between; align-items: center; color: var(--libur-ink); font-weight: 600; }
   .libur small { font-weight: 400; opacity: .85; }
   footer { margin-top: 36px; font-size: .85rem; color: var(--muted); }
-  @media (max-width: 380px) {
-    li.item { flex-direction: column; align-items: stretch; padding: 12px; }
-    .btn { width: 100%; }
-  }
+  @media (max-width: 360px) { .pilih { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -75,13 +60,13 @@
     <p class="school">SMA NEGERI 2 TANJUNG SELOR</p>
     <h1>Link Soal Asesmen Sumatif Ganjil 2026/2027</h1>
     <p class="sub">Senin, 30 November – Rabu, 9 Desember 2026</p>
-    <p class="sub">Pilih hari, pilih sesi, lalu tekan tombol di samping kelasmu untuk membuka soal.</p>
+    <p class="sub">Pilih hari, lalu tekan tombol sesi untuk langsung membuka soal.</p>
   </div>
 </header>
 
 <main class="wrap">
   <div class="notice">
-    Soal Sesi 1 dan Sesi 2 sama. Soal Sesi 3 dan Sesi 4 juga sama. Sabtu dan Minggu libur. Pastikan kamu memilih hari, sesi, dan kelas yang sesuai, lalu isi nama dan kelas dengan benar di dalam formulir.
+    Soal Sesi 1 dan Sesi 2 sama. Soal Sesi 3 dan Sesi 4 juga sama. Sabtu dan Minggu libur. Pastikan kamu memilih hari dan sesi yang sesuai, lalu isi nama dan kelas dengan benar di dalam formulir.
   </div>
   <div id="daftar"></div>
   <noscript>Halaman ini membutuhkan JavaScript. Aktifkan JavaScript lalu muat ulang halaman.</noscript>
@@ -92,37 +77,21 @@
 <script>
   /* ============================================================
      EDIT DI SINI
-     Untuk tiap hari ada dua kelompok soal:
-       s12 = soal Sesi 1 + 2   |   s34 = soal Sesi 3 + 4
-     Urutan link di dalam e(...) : [X KELEMPIT, X TA’A, X KIRIP],
-                                   [XI MERUDUNG, XI PEBATUN, XI BENUANTA],
-                                   [XII PERADI, XII TENGUYUN, XII TIGA TAWAI]
-     Link yang masih kosong "" tampil sebagai "Belum tersedia".
+     Tempel link Google Form di dalam tanda kutip "".
+       s12 = link Sesi 1 + 2   |   s34 = link Sesi 3 + 4
+     Contoh: s12: "https://docs.google.com/forms/d/e/xxxx/viewform"
+     Link yang masih kosong "" tampil sebagai "belum tersedia".
      ============================================================ */
-  var KELAS = [
-    { tingkat: "Kelas X",   nama: ["X KELEMPIT", "X TA’A", "X KIRIP"] },
-    { tingkat: "Kelas XI",  nama: ["XI MERUDUNG", "XI PEBATUN", "XI BENUANTA"] },
-    { tingkat: "Kelas XII", nama: ["XII PERADI", "XII TENGUYUN", "XII TIGA TAWAI"] }
-  ];
-
-  function e(x, xi, xii) { return [x, xi, xii]; }
-  var K = ["", "", ""];
-
   var SOAL = {
-    "2026-11-30": {
-      s12: e(["https://docs.google.com/forms/d/e/1FAIpQLSdROYmLw_HD2HKqoPCBbFWOrDSDlAkT14eBOue-1ScYfsAgPA/viewform?usp=dialog",
-              "https://docs.google.com/forms/d/e/1FAIpQLScyZAyYW9ug_-G6e8hRdCLYCDjOmVF8OUKRneItWYvTxc5UDQ/viewform?usp=publish-editor",
-              "https://docs.google.com/forms/d/e/1FAIpQLScZGrn_6Cd9nXRvYX_2OJNJ5acV2sJOmjuvIoTwwB4iiCVzMQ/viewform?usp=dialog"], K, K),
-      s34: e(K, K, K)
-    },
-    "2026-12-01": { s12: e(K, K, K), s34: e(K, K, K) },
-    "2026-12-02": { s12: e(K, K, K), s34: e(K, K, K) },
-    "2026-12-03": { s12: e(K, K, K), s34: e(K, K, K) },
-    "2026-12-04": { s12: e(K, K, K), s34: e(K, K, K) },
-    // 5 & 6 Desember: Sabtu–Minggu libur
-    "2026-12-07": { s12: e(K, K, K), s34: e(K, K, K) },
-    "2026-12-08": { s12: e(K, K, K), s34: e(K, K, K) },
-    "2026-12-09": { s12: e(K, K, K), s34: e(K, K, K) }
+    "2026-11-30": { s12: "", s34: "" },   // Senin
+    "2026-12-01": { s12: "", s34: "" },   // Selasa
+    "2026-12-02": { s12: "", s34: "" },   // Rabu
+    "2026-12-03": { s12: "", s34: "" },   // Kamis
+    "2026-12-04": { s12: "", s34: "" },   // Jumat
+    // 5 & 6 Desember: Sabtu–Minggu libur (tidak perlu diisi)
+    "2026-12-07": { s12: "", s34: "" },   // Senin
+    "2026-12-08": { s12: "", s34: "" },   // Selasa
+    "2026-12-09": { s12: "", s34: "" },   // Rabu
   };
 
   var START = new Date(2026, 10, 30), END = new Date(2026, 11, 9);
@@ -135,42 +104,19 @@
 
   var root = document.getElementById("daftar");
 
-  function sesiBlok(judul, links) {
-    var s = document.createElement("div");
-    s.className = "sesi";
-    s.hidden = true;
-    var h = document.createElement("h3");
-    h.textContent = "Soal " + judul;
-    s.appendChild(h);
-
-    KELAS.forEach(function (g, gi) {
-      var ul = document.createElement("ul");
-      ul.className = "kelas";
-      g.nama.forEach(function (nm, ki) {
-        var li = document.createElement("li");
-        li.className = "item";
-        var n = document.createElement("span");
-        n.className = "nama";
-        n.textContent = nm;
-        var a = document.createElement("a");
-        a.className = "btn";
-        var url = links && links[gi] && links[gi][ki];
-        if (url && url.trim() !== "") {
-          a.href = url;
-          a.textContent = "Buka soal";
-          a.setAttribute("aria-label", "Buka soal " + nm + " " + judul);
-        } else {
-          a.className += " off";
-          a.textContent = "Belum tersedia";
-          a.setAttribute("aria-disabled", "true");
-        }
-        li.appendChild(n);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      s.appendChild(ul);
-    });
-    return s;
+  function tombol(judul, url, label) {
+    var a = document.createElement("a");
+    a.className = "sesi-btn";
+    if (url && url.trim() !== "") {
+      a.href = url;
+      a.textContent = judul;
+      a.setAttribute("aria-label", "Buka soal " + judul + " " + label);
+    } else {
+      a.className += " off";
+      a.textContent = judul + " · belum tersedia";
+      a.setAttribute("aria-disabled", "true");
+    }
+    return a;
   }
 
   for (var d = new Date(START); d <= END; d.setDate(d.getDate() + 1)) {
@@ -198,24 +144,9 @@
     sec.appendChild(h2);
     var pilih = document.createElement("div");
     pilih.className = "pilih";
-    var panels = [];
-    [["Sesi 1 + 2", data.s12], ["Sesi 3 + 4", data.s34]].forEach(function (p) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "sesi-btn";
-      b.textContent = p[0];
-      b.setAttribute("aria-expanded", "false");
-      var panel = sesiBlok(p[0], p[1]);
-      panels.push({ b: b, panel: panel });
-      b.addEventListener("click", function () {
-        var buka = panel.hidden;
-        panels.forEach(function (x) { x.panel.hidden = true; x.b.setAttribute("aria-expanded", "false"); });
-        if (buka) { panel.hidden = false; b.setAttribute("aria-expanded", "true"); }
-      });
-      pilih.appendChild(b);
-    });
+    pilih.appendChild(tombol("Sesi 1 + 2", data.s12, label));
+    pilih.appendChild(tombol("Sesi 3 + 4", data.s34, label));
     sec.appendChild(pilih);
-    panels.forEach(function (x) { sec.appendChild(x.panel); });
     root.appendChild(sec);
   }
 </script>
