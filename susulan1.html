@@ -40,9 +40,15 @@
     border-left: 5px solid var(--accent); border-radius: 6px; font-size: .95rem; color: var(--muted); }
   .hari { margin-top: 32px; }
   .hari > h2 { margin: 0 0 12px; padding-bottom: 6px; font-size: 1.3rem; border-bottom: 3px solid var(--accent); }
-  .sesi { margin-top: 18px; }
+  .pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sesi-btn { min-height: 48px; padding: 10px 12px; border-radius: 8px; border: 2px solid var(--brand); background: var(--surface);
+    color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; }
+  .sesi-btn:hover { filter: brightness(1.05); }
+  .sesi-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sesi-btn[aria-expanded="true"] { background: var(--brand); color: var(--brand-ink); }
+  .sesi { margin-top: 16px; }
+  .sesi[hidden] { display: none; }
   .sesi > h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--brand); }
-  .sesi > h3 small { font-weight: 400; color: var(--muted); font-size: .88rem; margin-left: 6px; }
   ul.kelas { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
   li.item { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface);
     border: 1px solid var(--line); border-radius: 8px; padding: 8px 8px 8px 16px; }
@@ -69,7 +75,7 @@
     <p class="school">SMA NEGERI 2 TANJUNG SELOR</p>
     <h1>Link Soal Asesmen Sumatif Ganjil 2026/2027</h1>
     <p class="sub">Senin, 30 November – Rabu, 9 Desember 2026</p>
-    <p class="sub">Pilih hari dan sesi, lalu tekan tombol di samping kelasmu untuk membuka soal.</p>
+    <p class="sub">Pilih hari, pilih sesi, lalu tekan tombol di samping kelasmu untuk membuka soal.</p>
   </div>
 </header>
 
@@ -132,11 +138,9 @@
   function sesiBlok(judul, links) {
     var s = document.createElement("div");
     s.className = "sesi";
+    s.hidden = true;
     var h = document.createElement("h3");
-    h.textContent = judul;
-    var sm = document.createElement("small");
-    sm.textContent = "soal sama";
-    h.appendChild(sm);
+    h.textContent = "Soal " + judul;
     s.appendChild(h);
 
     KELAS.forEach(function (g, gi) {
@@ -192,8 +196,26 @@
     var h2 = document.createElement("h2");
     h2.textContent = label;
     sec.appendChild(h2);
-    sec.appendChild(sesiBlok("Sesi 1 + 2", data.s12));
-    sec.appendChild(sesiBlok("Sesi 3 + 4", data.s34));
+    var pilih = document.createElement("div");
+    pilih.className = "pilih";
+    var panels = [];
+    [["Sesi 1 + 2", data.s12], ["Sesi 3 + 4", data.s34]].forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sesi-btn";
+      b.textContent = p[0];
+      b.setAttribute("aria-expanded", "false");
+      var panel = sesiBlok(p[0], p[1]);
+      panels.push({ b: b, panel: panel });
+      b.addEventListener("click", function () {
+        var buka = panel.hidden;
+        panels.forEach(function (x) { x.panel.hidden = true; x.b.setAttribute("aria-expanded", "false"); });
+        if (buka) { panel.hidden = false; b.setAttribute("aria-expanded", "true"); }
+      });
+      pilih.appendChild(b);
+    });
+    sec.appendChild(pilih);
+    panels.forEach(function (x) { sec.appendChild(x.panel); });
     root.appendChild(sec);
   }
 </script>
